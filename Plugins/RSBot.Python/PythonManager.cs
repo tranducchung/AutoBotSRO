@@ -223,6 +223,7 @@ namespace RSBot.Python
         private void SubscribeEvents()
         {
             EventManager.SubscribeEvent("OnEnterGame", new Action(() => PluginManager.CallEvent("on_enter_game")));
+            EventManager.SubscribeEvent("OnUpdateGold", new Action(() => PluginManager.CallEvent("on_update_gold")));
             EventManager.SubscribeEvent(
                 "OnAgentServerDisconnected",
                 new Action(() => PluginManager.CallEvent("on_disconnect"))

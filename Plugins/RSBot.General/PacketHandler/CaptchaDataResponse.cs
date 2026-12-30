@@ -1,4 +1,5 @@
-﻿using RSBot.Core.Network;
+﻿using RSBot.Core;
+using RSBot.Core.Network;
 using RSBot.General.Components;
 
 namespace RSBot.General.PacketHandler;
@@ -27,6 +28,9 @@ internal class CaptchaDataResponse : IPacketHandler
     /// <param name="packet">The packet.</param>
     public void Invoke(Packet packet)
     {
+        Log.Debug(
+            $"Gateway captcha diagnostic: challenge received; automatedLogin={RSBot.Core.GlobalConfig.Profile.Bot.EnableAutomatedLogin}, staticCaptchaEnabled={RSBot.Core.GlobalConfig.Profile.Bot.EnableStaticCaptcha}, configuredCaptchaLength={RSBot.Core.GlobalConfig.Profile.Bot.StaticCaptcha?.Length ?? 0}. Captcha text omitted."
+        );
         AutoLogin.SendStaticCaptcha();
     }
 }

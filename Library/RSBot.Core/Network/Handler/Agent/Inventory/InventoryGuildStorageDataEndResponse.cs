@@ -27,7 +27,10 @@ internal class InventoryGuildStorageDataEndResponse : IPacketHandler
     public void Invoke(Packet packet)
     {
         if (Game.ChunkedPacket == null)
+        {
+            Log.Warn("Received guild-storage data end (0x3254) without a data-begin packet (0x3253).");
             return;
+        }
 
         packet = Game.ChunkedPacket;
         packet.Lock();

@@ -577,7 +577,21 @@ public partial class Main : DoubleBufferedControl
 
     private void btnSort_Click(object sender, EventArgs e)
     {
-        Task.Run(() => Game.Player?.Inventory?.Sort());
+        var inventory = Game.Player?.Inventory;
+        if (inventory == null)
+            return;
+
+        if (!inventory.TryGetSortGeneration(out var generation))
+        {
+            Log.Notify("Inventory sorting is deferred until Guild Storage + Restock finishes.");
+            return;
+        }
+
+        Task.Run(() =>
+        {
+            if (!inventory.SortScheduled(generation))
+                Log.Warn("Inventory sorting could not start because the character became busy, disconnected, or an inventory workflow started.");
+        });
     }
 
     private void checkAutoSort_CheckedChanged(object sender, EventArgs e)

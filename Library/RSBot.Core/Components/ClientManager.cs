@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,6 +17,75 @@ namespace RSBot.Core.Components;
 public class ClientManager
 {
     private const int SroClientImageBase = 0x00400000;
+    private const uint InputKeyboard = 1;
+    private const uint KeyEventKeyUp = 0x0002;
+    private const uint KeyEventUnicode = 0x0004;
+    private const ushort VirtualKeyControl = 0x11;
+    private const ushort VirtualKeyA = 0x41;
+    private const ushort VirtualKeyTab = 0x09;
+    private const ushort VirtualKeyEnter = 0x0D;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint inputCount, Input[] inputs, int inputSize);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr window);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Input
+    {
+        public uint Type;
+        public InputUnion Data;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    private struct InputUnion
+    {
+        [FieldOffset(0)]
+        public MouseInput Mouse;
+
+        [FieldOffset(0)]
+        public KeyboardInput Keyboard;
+
+        [FieldOffset(0)]
+        public HardwareInput Hardware;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MouseInput
+    {
+        public int X;
+        public int Y;
+        public uint MouseData;
+        public uint Flags;
+        public uint Time;
+        public IntPtr ExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct HardwareInput
+    {
+        public uint Message;
+        public ushort ParameterLow;
+        public ushort ParameterHigh;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KeyboardInput
+    {
+        public ushort VirtualKey;
+        public ushort ScanCode;
+        public uint Flags;
+        public uint Time;
+        public IntPtr ExtraInfo;
+    }
+
     private static readonly (int Address, byte[] Expected, byte[] Patch)[] ChineseClientPatches =
     {
         (0x0060C6DB, new byte[] { 0x75, 0x2E }, new byte[] { 0xEB, 0x2E }),
@@ -32,6 +103,93 @@ public class ClientManager
     ///     Get, has client exited <c>true</c> otherwise; <c>false</c>
     /// </summary>
     public static bool IsRunning => _process != null && !_process.HasExited;
+
+    public static async Task<bool> SendLoginCredentialsToClientAsync(string username, string password)
+    {
+        var process = _process;
+        if (process == null || process.HasExited)
+        {
+            Log.Warn("Auto-login UI input aborted: the game client is not running.");
+            return false;
+        }
+
+        process.Refresh();
+        var window = process.MainWindowHandle;
+        if (window == IntPtr.Zero)
+        {
+            Log.Warn("Auto-login UI input aborted: the game client window is unavailable.");
+            return false;
+        }
+
+        ShowWindow(window, SW_SHOW);
+        SetForegroundWindow(window);
+        await Task.Delay(300).ConfigureAwait(false);
+
+        var foregroundWindow = GetForegroundWindow();
+        GetWindowThreadProcessId(foregroundWindow, out var foregroundProcessId);
+        if (foregroundProcessId != (uint)process.Id)
+        {
+            Log.Warn("Auto-login UI input aborted: could not focus the game client window.");
+            return false;
+        }
+
+        var inputs = new List<Input>();
+        AddSelectAll(inputs);
+        AddUnicodeText(inputs, username);
+        AddKeyPress(inputs, VirtualKeyTab);
+        AddSelectAll(inputs);
+        AddUnicodeText(inputs, password);
+        AddKeyPress(inputs, VirtualKeyEnter);
+
+        var sentInputCount = SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf<Input>());
+        if (sentInputCount != inputs.Count)
+        {
+            var errorCode = Marshal.GetLastWin32Error();
+            Log.Warn(
+                $"Auto-login UI input failed: Windows accepted {sentInputCount} of {inputs.Count} keyboard events; lastError={errorCode}."
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    private static void AddSelectAll(List<Input> inputs)
+    {
+        inputs.Add(CreateInput(VirtualKeyControl, 0, 0));
+        inputs.Add(CreateInput(VirtualKeyA, 0, 0));
+        inputs.Add(CreateInput(VirtualKeyA, 0, KeyEventKeyUp));
+        inputs.Add(CreateInput(VirtualKeyControl, 0, KeyEventKeyUp));
+    }
+
+    private static void AddKeyPress(List<Input> inputs, ushort virtualKey)
+    {
+        inputs.Add(CreateInput(virtualKey, 0, 0));
+        inputs.Add(CreateInput(virtualKey, 0, KeyEventKeyUp));
+    }
+
+    private static void AddUnicodeText(List<Input> inputs, string text)
+    {
+        foreach (var character in text)
+        {
+            inputs.Add(CreateInput(0, character, KeyEventUnicode));
+            inputs.Add(CreateInput(0, character, KeyEventUnicode | KeyEventKeyUp));
+        }
+    }
+
+    private static Input CreateInput(ushort virtualKey, ushort scanCode, uint flags) => new()
+    {
+        Type = InputKeyboard,
+        Data = new InputUnion
+        {
+            Keyboard = new KeyboardInput
+            {
+                VirtualKey = virtualKey,
+                ScanCode = scanCode,
+                Flags = flags,
+            },
+        },
+    };
 
     /// <summary>
     ///     Start the game client
@@ -663,7 +821,8 @@ public class ClientManager
     /// </summary>
     private static void ClientProcess_Exited(object sender, EventArgs e)
     {
-        Log.Warn("Client process exited!");
+        var exitedProcess = sender as Process;
+        Log.Warn(exitedProcess == null ? "Client process exited; exit code unavailable." : $"Client process exited! ExitCode={exitedProcess.ExitCode} (0x{exitedProcess.ExitCode:X8}).");
         EventManager.FireEvent("OnExitClient");
     }
 

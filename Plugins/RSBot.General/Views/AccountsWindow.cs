@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Windows.Forms;
 using RSBot.Core.Components;
 using RSBot.General.Components;
@@ -12,6 +15,11 @@ namespace RSBot.General.Views;
 public partial class AccountsWindow : UIWindowBase
 {
     /// <summary>
+    ///     Import button, added in code so the generated designer file stays untouched.
+    /// </summary>
+    private readonly SDUI.Controls.Button btnImport;
+
+    /// <summary>
     ///     Initializes a new instance of the <see cref="AccountsWindow" /> class.
     /// </summary>
     public AccountsWindow()
@@ -19,6 +27,22 @@ public partial class AccountsWindow : UIWindowBase
         InitializeComponent();
         comboBoxChannel.SelectedIndex = 0;
         Text = "Accounts";
+
+        btnImport = new SDUI.Controls.Button
+        {
+            Anchor = AnchorStyles.Bottom | AnchorStyles.Left,
+            Color = System.Drawing.Color.Transparent,
+            Location = new Point(92, 12),
+            Name = "btnImport",
+            Radius = 6,
+            ShadowDepth = 4F,
+            Size = new Size(96, 21),
+            TabIndex = 8,
+            Text = "Import JSON",
+            UseVisualStyleBackColor = true,
+        };
+        btnImport.Click += btnImport_Click;
+        panel1.Controls.Add(btnImport);
     }
 
     /// <summary>
@@ -119,6 +143,79 @@ public partial class AccountsWindow : UIWindowBase
     }
 
     /// <summary>
+    ///     Handles the Click event of the btnImport control.
+    ///     Imports accounts from a JSON array of objects with username, password and servername.
+    ///     Existing accounts with the same username are overwritten. Changes are saved when OK is clicked.
+    /// </summary>
+    /// <param name="sender">The source of the event.</param>
+    /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
+    private void btnImport_Click(object sender, EventArgs e)
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+            Title = "Import accounts",
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        List<ImportedAccount> imported;
+        try
+        {
+            var json = File.ReadAllText(dialog.FileName);
+            imported = JsonSerializer.Deserialize<List<ImportedAccount>>(json,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<ImportedAccount>();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Cannot read the file: {ex.Message}", "Import accounts", MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return;
+        }
+
+        var added = 0;
+        var updated = 0;
+        var skipped = 0;
+        foreach (var entry in imported)
+        {
+            if (string.IsNullOrWhiteSpace(entry.Username) || string.IsNullOrWhiteSpace(entry.Password))
+            {
+                skipped++;
+                continue;
+            }
+
+            var username = entry.Username.Trim().ToLowerInvariant();
+            var servername = entry.Servername ?? string.Empty;
+
+            var existing = Accounts.SavedAccounts.FirstOrDefault(p => p.Username == username);
+            if (existing != null)
+            {
+                existing.Password = entry.Password;
+                existing.Servername = servername;
+                updated++;
+                continue;
+            }
+
+            Accounts.SavedAccounts.Add(new Account
+            {
+                Username = username,
+                Password = entry.Password,
+                SecondaryPassword = string.Empty,
+                Servername = servername,
+                SelectedCharacter = string.Empty,
+                Channel = 1,
+                Characters = new List<string>(4),
+            });
+            added++;
+        }
+
+        Accounts_Load(sender, e);
+
+        MessageBox.Show($"Added: {added}\nUpdated: {updated}\nSkipped (missing username/password): {skipped}",
+            "Import accounts", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    /// <summary>
     ///     Handles the Click event of the linkLabelPwShowHide control.
     /// </summary>
     /// <param name="sender">The source of the event.</param>
@@ -211,5 +308,17 @@ public partial class AccountsWindow : UIWindowBase
         var isSuccess = Accounts.SavedAccounts.Remove(selectedAccount);
         if (isSuccess)
             listAccounts.Items.Remove(selectedAccount);
+    }
+
+    /// <summary>
+    ///     An account entry read from the imported JSON file.
+    /// </summary>
+    internal sealed class ImportedAccount
+    {
+        public string Username { get; set; }
+
+        public string Password { get; set; }
+
+        public string Servername { get; set; }
     }
 }

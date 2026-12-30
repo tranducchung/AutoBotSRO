@@ -26,6 +26,24 @@ internal static class AutoLogin
     ///     Is the auto login handling <c>true</c> otherwise; <c>false</c>
     /// </summary>
     private static bool _busy;
+    private static int _gatewayLoginResponseSeen;
+
+    internal static void MarkGatewayLoginResponseSeen()
+    {
+        Interlocked.Exchange(ref _gatewayLoginResponseSeen, 1);
+    }
+
+    internal static void LogGatewayDisconnectDiagnostics()
+    {
+        var requestSent = Interlocked.Exchange(ref _loginRequestSent, 0) != 0;
+        var responseReceived = Interlocked.Exchange(ref _gatewayLoginResponseSeen, 0) != 0;
+        if (requestSent)
+            Log.Debug(
+                $"Auto-login diagnostic: gateway disconnected; login request sent=true, login response received={responseReceived}."
+            );
+    }
+
+    private static int _loginRequestSent;
 
     /// <summary>
     ///     Does the automatic login.
@@ -110,6 +128,29 @@ internal static class AutoLogin
                 Cts.Dispose();
                 Cts = null;
             }
+        }
+
+        if (Game.ClientType == GameClientType.Vietnam && !Game.Clientless)
+        {
+            Accounts.Joined = selectedAccount;
+            Serverlist.Joining = server;
+
+            var inputAccepted = await ClientManager.SendLoginCredentialsToClientAsync(
+                selectedAccount.Username,
+                selectedAccount.Password
+            );
+            _busy = false;
+
+            if (!inputAccepted)
+            {
+                Log.Warn("Automatic login was not sent. Enter the credentials manually in the game client.");
+                return;
+            }
+
+            Log.Debug(
+                "Auto-login diagnostic: credentials entered through the Vietnam game client; waiting for its gateway login request. Credential contents omitted."
+            );
+            return;
         }
 
         SendLoginRequest(selectedAccount, server);
@@ -204,6 +245,11 @@ internal static class AutoLogin
         else if (opcode == 0x610A)
             loginPacket.WriteByte(account.Channel);
 
+        Interlocked.Exchange(ref _loginRequestSent, 1);
+        Interlocked.Exchange(ref _gatewayLoginResponseSeen, 0);
+        Log.Debug(
+            $"Auto-login diagnostic: gateway request sent; clientType={Game.ClientType}, opcode=0x{opcode:X4}, locale={Game.ReferenceManager.DivisionInfo.Locale}, serverId={server.Id}, encrypted={loginPacket.Encrypted}, massive={loginPacket.Massive}, bodyLength={loginPacket.Length}, usernameLength={Encoding.GetEncoding(1254).GetByteCount(account.Username ?? string.Empty)}, passwordLength={Encoding.GetEncoding(1254).GetByteCount(account.Password ?? string.Empty)}, macIncluded={Game.ClientType == GameClientType.Turkey || Game.ClientType == GameClientType.VTC_Game || Game.ClientType == GameClientType.RuSro || Game.ClientType == GameClientType.Korean || Game.ClientType == GameClientType.Japanese || Game.ClientType == GameClientType.Taiwan}, channelIncluded={opcode == 0x610A}. No credential or identity contents logged."
+        );
         PacketManager.SendPacket(loginPacket, PacketDestination.Server);
 
         Accounts.Joined = account;

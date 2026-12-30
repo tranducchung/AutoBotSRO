@@ -11,6 +11,8 @@ namespace RSBot.General
     public class GeneralManager
     {
         private static int _reloginSeq;
+        private static int _clientExitRequested;
+        private static int _clientRestartInProgress;
         public static bool IsClientless =>
             Game.Clientless && Kernel.Proxy != null && Kernel.Proxy.IsConnectedToAgentserver;
         public static bool IsConnected => Kernel.Proxy != null && Kernel.Proxy.IsConnectedToAgentserver;
@@ -52,45 +54,66 @@ namespace RSBot.General
         {
             Kernel.Bot.Stop();
 
+            if (Volatile.Read(ref _clientExitRequested) != 0)
+                return;
+
             // Skiped: Cuz managing from ClientlessManager
             if (Game.Clientless)
                 return;
 
-            ClientManager.Kill();
-
-            if (GlobalConfig.Profile.Bot.EnableAutomatedLogin)
+            var automatedLoginEnabled = GlobalConfig.Profile.Bot.EnableAutomatedLogin;
+            if (automatedLoginEnabled)
             {
-                var reloginSeq = Interlocked.Increment(ref _reloginSeq);
-
-                EventManager.FireEvent("OnAutoReloginStarted");
-
-                int delay = 10000;
-                if (GlobalConfig.Profile.Bot.EnableWaitAfterDC)
-                    delay = (int)GlobalConfig.Profile.Bot.WaitAfterDC * 60 * 1000;
-
-                Log.Warn($"Attempting relogin in {delay / 1000} seconds...");
-                await Task.Delay(delay);
-
-                if (reloginSeq != Volatile.Read(ref _reloginSeq))
+                await Task.Delay(500);
+                if (Volatile.Read(ref _clientExitRequested) != 0)
                     return;
 
-                var userAuthenticated = await HandleRegionalAuth();
-                if (!userAuthenticated)
+                Interlocked.Exchange(ref _clientRestartInProgress, 1);
+                try
                 {
-                    Log.Warn("Regional auth failed!");
-                    return;
-                }
+                    ClientManager.Kill();
+                    var reloginSeq = Interlocked.Increment(ref _reloginSeq);
 
-                await StartClientProcess();
+                    EventManager.FireEvent("OnAutoReloginStarted");
+
+                    int delay = 10000;
+                    if (GlobalConfig.Profile.Bot.EnableWaitAfterDC)
+                        delay = (int)GlobalConfig.Profile.Bot.WaitAfterDC * 60 * 1000;
+
+                    Log.Warn($"Attempting relogin in {delay / 1000} seconds...");
+                    await Task.Delay(delay);
+
+                    if (reloginSeq != Volatile.Read(ref _reloginSeq))
+                        return;
+
+                    var userAuthenticated = await HandleRegionalAuth();
+                    if (!userAuthenticated)
+                    {
+                        Log.Warn("Regional auth failed!");
+                        return;
+                    }
+
+                    await StartClientProcess();
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref _clientRestartInProgress, 0);
+                }
                 return;
             }
+
+            ClientManager.Kill();
             EventManager.FireEvent("OnClientDisconnected");
         }
 
         private async void OnGatewayServerDisconnected()
         {
+            AutoLogin.LogGatewayDisconnectDiagnostics();
             AutoLogin.Pending = false;
             EventManager.FireEvent("OnAutoLoginAborted");
+
+            if (Volatile.Read(ref _clientExitRequested) != 0)
+                return;
 
             var wasClientless = Game.Clientless;
 
@@ -144,8 +167,16 @@ namespace RSBot.General
                     else
                     {
                         // Client relogin: restart client process.
-                        ClientManager.Kill();
-                        await StartClientProcess();
+                        Interlocked.Exchange(ref _clientRestartInProgress, 1);
+                        try
+                        {
+                            ClientManager.Kill();
+                            await StartClientProcess();
+                        }
+                        finally
+                        {
+                            Interlocked.Exchange(ref _clientRestartInProgress, 0);
+                        }
                     }
 
                     return;
@@ -179,8 +210,15 @@ namespace RSBot.General
         {
             Log.StatusLang("Ready");
 
-            if (Game.Clientless)
+            if (Game.Clientless || Volatile.Read(ref _clientRestartInProgress) != 0)
                 return;
+
+            Interlocked.Exchange(ref _clientExitRequested, 1);
+            Interlocked.Increment(ref _reloginSeq);
+            AutoLogin.Pending = false;
+            AutoLogin.Cts?.Cancel();
+            EventManager.FireEvent("OnAutoLoginAborted");
+            Log.Debug("Client closed by user; automatic relogin cancelled.");
 
             if (!GlobalConfig.Profile.Bot.StayConnected)
             {
@@ -215,6 +253,7 @@ namespace RSBot.General
                 var startedResult = await ClientManager.Start();
                 if (!startedResult)
                 {
+                    Interlocked.Exchange(ref _clientRestartInProgress, 0);
                     OnExitClient();
                     Log.WarnLang("ClientStartingError");
                 }
@@ -290,6 +329,9 @@ namespace RSBot.General
 
         public async Task StartClientAsync()
         {
+            Interlocked.Exchange(ref _clientExitRequested, 0);
+            Interlocked.Increment(ref _reloginSeq);
+
             var userAuthenticated = await HandleRegionalAuth();
 
             if (userAuthenticated)

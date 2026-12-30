@@ -28,6 +28,7 @@ internal class CaptchaResponse : IPacketHandler
     public void Invoke(Packet packet)
     {
         var flag = packet.ReadByte();
+        Log.Debug($"Gateway captcha diagnostic: server response received; result={(flag == 0x01 ? "success" : "failure")}, opcode=0x{packet.Opcode:X4}.");
 
         if (flag == 0x01)
         {

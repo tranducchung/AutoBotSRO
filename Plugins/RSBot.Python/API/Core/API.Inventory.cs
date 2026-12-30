@@ -3,6 +3,7 @@ using System.Linq;
 using Python.Runtime;
 using RSBot.Core;
 using RSBot.Core.Client.ReferenceObjects;
+using RSBot.Core.Components;
 using RSBot.Core.Extensions;
 using RSBot.Core.Objects;
 using RSBot.Python.Runtime;
@@ -186,6 +187,14 @@ namespace RSBot.Python.API.Core
                 }
                 return PythonData.Dict(("size", storage.Capacity), ("free_slots", storage.FreeSlots), ("items", list));
             }
+        }
+
+        /// <summary>
+        ///     Checks whether the buff granted by a package item is currently active on the character.
+        /// </summary>
+        public bool is_item_buff_active(string packageCode)
+        {
+            return MallShoppingManager.IsItemBuffActive(packageCode);
         }
 
         public string GetFusingTranslation(RefMagicOpt magicOption, uint value)
