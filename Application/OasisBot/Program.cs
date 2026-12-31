@@ -125,6 +125,8 @@ internal static class Program
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 
+            EventManager.SubscribeEvent("OnInitialized", ControlPipe.Start);
+
             Main mainForm = new Main();
             SplashScreen splashScreen = new SplashScreen(mainForm);
             splashScreen.ShowDialog();
@@ -141,6 +143,7 @@ internal static class Program
         EventManager.SubscribeEvent("OnChangeStatusText", (string status) => Terminal.WriteLog($"[Status] {status}"));
 
         BotCL.Initialize(ProfileManager.SelectedProfile);
+        ControlPipe.Start();
 
         bool running = true;
         while (running)

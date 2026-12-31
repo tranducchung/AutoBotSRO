@@ -13,6 +13,12 @@ public class StartClientCommand : ICLICommand
 
     public void Execute(string[] args)
     {
+        if (ClientManager.IsRunning || (GeneralManager.IsConnected && !GeneralManager.IsClientless))
+        {
+            Log.Notify("Client is already starting or connected");
+            return;
+        }
+
         _ = Task.Run(async () =>
         {
             try

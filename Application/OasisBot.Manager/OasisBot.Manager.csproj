@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>RSBot.Manager</RootNamespace>
+    <Nullable>disable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <OutputPath>.\..\..\Build\Manager</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Description>Starts, stops and supervises multiple OasisBot instances</Description>
+    <Copyright>Copyright © 2026 Silkroad Developer Community</Copyright>
+    <AssemblyName>OasisBot.Manager</AssemblyName>
+    <Product>OasisBot Manager</Product>
+    <Company>Silkroad Developer Community</Company>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>..\OasisBot\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>x86</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SDUI\SDUI\SDUI.csproj" />
+  </ItemGroup>
+
+  <!-- Only the enum is needed, referencing RSBot.Core would pull in the whole bot. -->
+  <ItemGroup>
+    <Compile Include="..\..\Library\RSBot.Core\GameClientType.cs" Link="GameClientType.cs" />
+  </ItemGroup>
+</Project>

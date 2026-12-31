@@ -29,6 +29,7 @@ Project has a modular structure.
 | Name             | Directory                        | Description                                                          |
 | ---------------- | -------------------------------- | -------------------------------------------------------------------- |
 | `RSBot`          | `.\Application\RSBot`            | Main application                                                     |
+| `Manager`        | `.\Application\OasisBot.Manager` | Starts, stops and supervises multiple bot instances                  |
 | `Alchemy`        | `.\Botbases\RSBot.Alchemy`       | Handles in-game alchemy tasks                                        |
 | `Lure`           | `.\Botbases\RSBot.Lure`          | Manages luring monsters                                              |
 | `Trade`          | `.\Botbases\RSBot.Trade`         | Automates trading activities                                         |
