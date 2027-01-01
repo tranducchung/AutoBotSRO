@@ -14,6 +14,10 @@ namespace RSBot.Core.Components;
 public static class MallShoppingManager
 {
     private const int MaxPurchaseBatchSize = 5;
+    private const string FemaleNasrunPackageCode = "PACKAGE_ITEM_MALL_AVATAR_W_NASRUN";
+    private const string MaleNasrunPackageCode = "PACKAGE_ITEM_MALL_AVATAR_M_NASRUN";
+    private const string FemaleNasrunItemCode = "ITEM_MALL_AVATAR_W_NASRUN";
+    private const string MaleNasrunItemCode = "ITEM_MALL_AVATAR_M_NASRUN";
     private static readonly ConcurrentDictionary<string, CapturedMallRequest> _capturedRequests = new(StringComparer.OrdinalIgnoreCase);
     private static readonly object _purchaseLock = new();
     private static int _purchaseInProgress;
@@ -95,16 +99,11 @@ public static class MallShoppingManager
             return false;
         }
 
-        var nasrunCodeName = player.Gender switch
-        {
-            ObjectGender.Female => "ITEM_MALL_AVATAR_W_NASRUN",
-            ObjectGender.Male => "ITEM_MALL_AVATAR_M_NASRUN",
-            _ => null,
-        };
+        var nasrunCodeName = GetNasrunItemCode(player);
         if (nasrunCodeName == null)
         {
             var hasNasrun = player.Avatars?.Any(item =>
-                item?.Record?.CodeName is "ITEM_MALL_AVATAR_W_NASRUN" or "ITEM_MALL_AVATAR_M_NASRUN"
+                item?.Record?.CodeName is FemaleNasrunItemCode or MaleNasrunItemCode
             ) == true;
             if (hasNasrun)
             {
@@ -164,6 +163,36 @@ public static class MallShoppingManager
         return true;
     }
 
+    private static string GetNasrunItemCode(Player player, string fallbackItemCodeName = null)
+    {
+        if (player?.Gender == ObjectGender.Female)
+            return FemaleNasrunItemCode;
+
+        if (player?.Gender == ObjectGender.Male)
+            return MaleNasrunItemCode;
+
+        var equippedCodeName = player?.Avatars?.GetItems(item =>
+            item?.Record?.CodeName is FemaleNasrunItemCode or MaleNasrunItemCode
+        ).FirstOrDefault()?.Record?.CodeName;
+
+        if (equippedCodeName != null)
+            return equippedCodeName;
+
+        return fallbackItemCodeName is FemaleNasrunItemCode or MaleNasrunItemCode
+            ? fallbackItemCodeName
+            : null;
+    }
+
+    private static string GetNasrunPackageCode(string itemCodeName)
+    {
+        return itemCodeName switch
+        {
+            FemaleNasrunItemCode => FemaleNasrunPackageCode,
+            MaleNasrunItemCode => MaleNasrunPackageCode,
+            _ => null,
+        };
+    }
+
     private static bool RestockNasrun(string itemCodeName, byte avatarSlot, Func<bool> stopRequested)
     {
         var player = Game.Player;
@@ -173,12 +202,7 @@ public static class MallShoppingManager
             return false;
         }
 
-        var expectedCodeName = player.Gender switch
-        {
-            ObjectGender.Female => "ITEM_MALL_AVATAR_W_NASRUN",
-            ObjectGender.Male => "ITEM_MALL_AVATAR_M_NASRUN",
-            _ => null,
-        };
+        var expectedCodeName = GetNasrunItemCode(player, itemCodeName);
         if (expectedCodeName == null || !string.Equals(itemCodeName, expectedCodeName, StringComparison.OrdinalIgnoreCase))
         {
             Log.Warn("Nasrun restore was stopped because the stored item code does not match the character gender.");
@@ -213,7 +237,13 @@ public static class MallShoppingManager
         ).OrderBy(item => item.Slot).FirstOrDefault();
         if (inventoryNasrun == null)
         {
-            var packageCodeName = expectedCodeName.Replace("ITEM_MALL_AVATAR_", "PACKAGE_ITEM_MALL_AVATAR_", StringComparison.OrdinalIgnoreCase);
+            var packageCodeName = GetNasrunPackageCode(expectedCodeName);
+            if (packageCodeName == null)
+            {
+                Log.Warn("Nasrun restore was stopped because no matching mall package code was found.");
+                return false;
+            }
+
             Log.Notify($"Buying [{packageCodeName}] from F10 to restore the character's Nasrun.");
             if (!BuyItemCore(packageCodeName, 1, stopRequested))
                 return false;
@@ -744,9 +774,15 @@ public static class MallShoppingManager
 
     private static bool TryGetRequestFields(string packageCode, out CapturedMallRequest request)
     {
-        if (string.Equals(packageCode, "PACKAGE_ITEM_MALL_AVATAR_W_NASRUN", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(packageCode, FemaleNasrunPackageCode, StringComparison.OrdinalIgnoreCase))
         {
             request = new CapturedMallRequest(0x921, false, false);
+            return true;
+        }
+
+        if (string.Equals(packageCode, MaleNasrunPackageCode, StringComparison.OrdinalIgnoreCase))
+        {
+            request = new CapturedMallRequest(0x920, false, false);
             return true;
         }
 

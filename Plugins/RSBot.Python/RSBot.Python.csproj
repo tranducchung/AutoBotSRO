@@ -18,6 +18,7 @@
     <Compile Remove="API\Interface\**" />
     <EmbeddedResource Remove="API\Interface\**" />
     <None Remove="API\Interface\**" />
+    <None Include="PythonPlugins\*.py" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,5 +48,15 @@
     <Exec Command="where.exe /q pwsh.exe&#x0D;&#x0A;if errorlevel 1 (powershell.exe $(PythonDownloadArguments)) else (pwsh.exe $(PythonDownloadArguments))" />
 
     <Message Importance="high" Text="[Python-Build] Python Check/Installation process finished." />
+  </Target>
+
+  <Target Name="CopyPythonPlugins" AfterTargets="Build">
+    <ItemGroup>
+      <PythonPluginFiles Include="$(MSBuildProjectDirectory)\PythonPlugins\*.py" />
+    </ItemGroup>
+    <Copy
+      SourceFiles="@(PythonPluginFiles)"
+      DestinationFolder="$(MSBuildProjectDirectory)\..\..\Build\Data\Python\Plugins"
+      SkipUnchangedFiles="true" />
   </Target>
 </Project>

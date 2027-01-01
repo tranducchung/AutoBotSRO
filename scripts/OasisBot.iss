@@ -37,10 +37,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; TODO: move python files to config
 [Files]
 ; Main application and standard data (ignores version to always overwrite core files)
-; Excludes are relative to the Source folder. User holds accounts and settings and must never be packaged.
 Source: "..\Build\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "\User,__pycache__"
-; Bundled Python plugins are not copied to Build by the build, so take them from source
-Source: "..\Plugins\RSBot.Python\PythonPlugins\*.py"; DestDir: "{app}\Data\Python\Plugins"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"

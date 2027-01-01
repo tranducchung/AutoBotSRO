@@ -28,10 +28,13 @@ _coordinate_inputs = {}
 _status_label = None
 _session_active = False
 _show_character_after = 0.0
+_secondary_refresh_after = 0.0
+_secondary_refresh_interval = 5.0
 
 
 def on_load():
-	global _gui, _labels, _last_values, _coordinate_inputs, _status_label, _session_active, _show_character_after
+	global _gui, _labels, _last_values, _coordinate_inputs, _status_label
+	global _session_active, _show_character_after, _secondary_refresh_after
 
 	_gui = OasisBot.GUI("Character Info")
 	rows = [
@@ -64,6 +67,7 @@ def on_load():
 	_last_values = {}
 	_session_active = False
 	_show_character_after = 0.0
+	_secondary_refresh_after = 0.0
 	_reset_labels()
 
 
@@ -144,9 +148,10 @@ def on_disconnect():
 
 
 def on_enter_game():
-	global _session_active, _show_character_after
+	global _session_active, _show_character_after, _secondary_refresh_after
 	_session_active = True
 	_show_character_after = time.monotonic() + 3.0
+	_secondary_refresh_after = 0.0
 	_reset_labels()
 
 
@@ -201,14 +206,15 @@ def on_update_gold():
 
 	if character and character.get("name"):
 		_set_gold_from_character(character)
-		_update_gold_time()
-		_update_masteries()
 
 
 def event_loop():
+	global _secondary_refresh_after
+
 	if not _labels or not _session_active or time.monotonic() < _show_character_after:
 		return
 
+	now = time.monotonic()
 	try:
 		character = OasisBot.get_character()
 	except Exception:
@@ -225,5 +231,8 @@ def event_loop():
 
 	_set_label("name", "Character: {}".format(character.get("name") or "-"))
 	_set_gold_from_character(character)
-	_update_gold_time()
-	_update_masteries()
+
+	if now >= _secondary_refresh_after:
+		_update_gold_time()
+		_update_masteries()
+		_secondary_refresh_after = now + _secondary_refresh_interval
