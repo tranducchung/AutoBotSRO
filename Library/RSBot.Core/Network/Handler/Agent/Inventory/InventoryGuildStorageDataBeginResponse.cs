@@ -29,5 +29,6 @@ internal class InventoryGuildStorageDataBeginResponse : IPacketHandler
         Game.ChunkedPacket = new Packet(0);
         Game.Player.GuildStorage = new Storage();
         Game.Player.GuildStorage.Gold = packet.ReadULong();
+        Log.Debug("Guild-storage data stream started (0x3253).");
     }
 }

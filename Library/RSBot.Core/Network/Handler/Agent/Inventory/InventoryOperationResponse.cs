@@ -35,9 +35,9 @@ internal class InventoryOperationResponse : IPacketHandler
         var result = packet.ReadByte();
         if (result != 0x01)
         {
-            var code = packet.ReadByte();
+            var code = packet.ReadUShort();
 
-            Log.Debug($"ItemOperation error received:  [{result:X}] ({code:X})");
+            Log.Debug($"ItemOperation error received: [{result:X}] (0x{code:X4})");
             return;
         }
 
@@ -452,11 +452,19 @@ internal class InventoryOperationResponse : IPacketHandler
     private static void ParseGoldToStorage(Packet packet, Storage storage)
     {
         var gold = packet.ReadULong();
-        var userGold = Game.Player.Gold - gold;
-        Game.Player.Gold = userGold;
+        if (gold > Game.Player.Gold)
+        {
+            Log.Warn($"Server confirmed depositing {gold:#,0} gold, but only {Game.Player.Gold:#,0} is tracked.");
+            Game.Player.Gold = 0;
+        }
+        else
+        {
+            Game.Player.Gold -= gold;
+        }
 
-        storage.Gold += userGold;
+        storage.Gold += gold;
 
+        EventManager.FireEvent("OnUpdateGold");
         EventManager.FireEvent("OnStorageGoldUpdated");
     }
 

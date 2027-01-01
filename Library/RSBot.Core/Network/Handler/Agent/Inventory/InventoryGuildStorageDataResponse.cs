@@ -25,5 +25,6 @@ internal class InventoryGuildStorageDataResponse : IPacketHandler
     public void Invoke(Packet packet)
     {
         Game.ChunkedPacket.WriteBytes(packet.GetBytes());
+        Log.Debug($"Received guild-storage data chunk (0x3255, {packet.GetBytes().Length} bytes).");
     }
 }

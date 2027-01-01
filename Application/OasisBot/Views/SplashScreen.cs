@@ -38,7 +38,7 @@ public partial class SplashScreen : UIWindow
     /// </summary>
     /// <param name="sender">The source of the event.</param>
     /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-    private async void SplashScreen_Load(object sender, EventArgs e)
+    private void SplashScreen_Load(object sender, EventArgs e)
     {
         if (!LoadProfileConfig())
         {
@@ -50,11 +50,7 @@ public partial class SplashScreen : UIWindow
 
         LanguageManager.Translate(_mainForm, Kernel.Language);
 
-        var updater = new Updater();
-        if (await updater.Check())
-        {
-            updater.ShowDialog();
-        }
+        // Auto update is intentionally not run: upstream releases would overwrite this customized build.
 
         if (
             GlobalConfig.Profile.SilkroadDirectory == string.Empty

@@ -11,7 +11,7 @@ using RSBot.Core.Objects;
 
 namespace RSBot.Training.Bot;
 
-internal static class NavigationManager
+public static class NavigationManager
 {
     private const string LinkageUrl =
         "https://github.com/Silkroad-Developer-Community/Silkroad-NavLink/releases/latest/download/navigation_linkage.json.gz";
@@ -274,6 +274,79 @@ internal static class NavigationManager
             _linkage = null; // Clear linkage data once path is cached to save memory
         }
 
+        return true;
+    }
+
+    public static bool TryFindWalkPath(Position start, Position target, out List<Position> path)
+    {
+        path = null;
+        if (!LoadLinkageData())
+        {
+            Log.Warn("Could not load navigation linkage data for the guild-storage route.");
+            return false;
+        }
+
+        NavigationLinkage linkage;
+        lock (_linkageLock)
+            linkage = _linkage;
+
+        if (linkage?.Nodes == null || linkage.Edges == null || linkage.Nodes.Count == 0)
+        {
+            Log.Warn("Navigation linkage data has no usable walk nodes.");
+            return false;
+        }
+
+        var idToSid = new Dictionary<string, string>();
+        var sidToNids = new Dictionary<string, List<string>>();
+        foreach (var nodeEntry in linkage.Nodes)
+        {
+            if (nodeEntry.Value == null)
+                continue;
+
+            var sid = GetSemanticName(nodeEntry.Value.X, nodeEntry.Value.Y, nodeEntry.Value.Region);
+            idToSid[nodeEntry.Key] = sid;
+            if (!sidToNids.TryGetValue(sid, out var nodeIds))
+                sidToNids[sid] = nodeIds = new List<string>();
+            nodeIds.Add(nodeEntry.Key);
+        }
+
+        var startNodeId = GetNearestNodeId(start, linkage);
+        var endNodeId = GetNearestNodeId(target, linkage);
+        if (startNodeId == null || endNodeId == null
+            || !idToSid.TryGetValue(startNodeId, out var startSid)
+            || !idToSid.TryGetValue(endNodeId, out var endSid))
+        {
+            Log.Warn("Could not connect the guild-storage position to the navigation walk graph.");
+            return false;
+        }
+
+        var adjacency = new Dictionary<string, List<SemanticEdge>>();
+        foreach (var edge in linkage.Edges.Values)
+        {
+            if (edge?.Type != "walk"
+                || !idToSid.TryGetValue(edge.From, out var fromSid)
+                || !idToSid.TryGetValue(edge.To, out var toSid))
+                continue;
+
+            if (!adjacency.TryGetValue(fromSid, out var fromEdges))
+                adjacency[fromSid] = fromEdges = new List<SemanticEdge>();
+            fromEdges.Add(new SemanticEdge { ToSid = toSid, EdgeData = edge });
+
+            if (!adjacency.TryGetValue(toSid, out var toEdges))
+                adjacency[toSid] = toEdges = new List<SemanticEdge>();
+            toEdges.Add(new SemanticEdge { ToSid = fromSid, EdgeData = edge });
+        }
+
+        var pathSteps = FindPath(startSid, endSid, adjacency, sidToNids, linkage);
+        if (pathSteps == null || pathSteps.Count == 0)
+        {
+            Log.Warn("No walk-only route exists to the guild-storage NPC; teleport links are not used for this request.");
+            return false;
+        }
+
+        path = pathSteps.Select(step => step.Position).ToList();
+        path.Add(target);
+        Log.Notify($"Found a guild-storage walk route with {path.Count} waypoints.");
         return true;
     }
 
