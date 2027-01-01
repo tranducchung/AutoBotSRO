@@ -15,6 +15,8 @@ if (-not (Test-Path ".\SDUI\SDUI\SDUI.csproj")) {
     git submodule update --init --recursive
 }
 
+# The manager goes first, otherwise it would restart the bots killed below.
+taskkill /F /IM OasisBot.Manager.exe
 taskkill /F /IM OasisBot.exe
 taskkill /F /IM sro_client.exe
 
@@ -26,16 +28,8 @@ if ($Clean) {
 }
 
 Write-Output "Building with '$Configuration' configuration..."
-$vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
-if (-not $vsPath) {
-    # Fallback for VS Build Tools 2026 (v18), which vswhere may not register.
-    $vsPath = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\18\BuildTools"
-}
+$vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
 $msBuildPath = Join-Path $vsPath "MSBuild\Current\Bin\MSBuild.exe"
-if (-not (Test-Path $msBuildPath)) {
-    Write-Output "MSBuild not found at '$msBuildPath'. Install Visual Studio Build Tools."
-    exit 1
-}
 & $msBuildPath /p:Configuration=$Configuration /p:Platform=x86 OasisBot.sln | Tee-Object -FilePath build.log
 $buildExitCode = $LASTEXITCODE
 
