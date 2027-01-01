@@ -29,13 +29,7 @@ internal class GatewayLoginResponse : IPacketHandler
     /// <param name="packet">The packet.</param>
     public void Invoke(Packet packet)
     {
-        var result = packet.ReadByte();
-        AutoLogin.MarkGatewayLoginResponseSeen();
-        Log.Debug(
-            $"Gateway login diagnostic: response received; opcode=0x{packet.Opcode:X4}, result={(result == 0x01 ? "success" : "failure")}, bodyLength={packet.Length}, remainingBytes={packet.Remaining}."
-        );
-
-        if (result == 0x01)
+        if (packet.ReadByte() == 0x01)
         {
             Log.NotifyLang("AuthGetewaySuccess");
             View.PendingWindow?.End();
@@ -68,7 +62,6 @@ internal class GatewayLoginResponse : IPacketHandler
         }
 
         var code = packet.ReadByte();
-        Log.Warn($"Gateway login diagnostic: server failure code={code}.");
 
         switch (code)
         {
