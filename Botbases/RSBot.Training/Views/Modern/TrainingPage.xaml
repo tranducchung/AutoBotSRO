@@ -1,0 +1,86 @@
+<UserControl
+    x:Class="RSBot.Training.Views.Modern.TrainingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+    <UserControl.Resources>
+        <Style x:Key="SectionBorder" TargetType="Border">
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <UniformGrid Margin="16,8,16,16" Columns="2" VerticalAlignment="Top">
+            <Border Style="{StaticResource SectionBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Khu vực training" />
+                    <UniformGrid Columns="2">
+                        <TextBlock Text="X" />
+                        <TextBox Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Y" />
+                        <TextBox Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Z" />
+                        <TextBox Text="{Binding Z, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Region" />
+                        <TextBox Text="{Binding Region, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Bán kính" />
+                        <TextBox Text="{Binding Radius, UpdateSourceTrigger=PropertyChanged}" />
+                    </UniformGrid>
+                    <UniformGrid Margin="0,12,0,0" Columns="2">
+                        <Button Margin="0,0,6,0" Content="Lấy vị trí hiện tại" Click="OnGetCurrentArea" />
+                        <Button Margin="6,0,0,0" Content="Áp dụng" Click="OnApplyArea" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SectionBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Walkback và di chuyển" />
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Chọn" Click="OnBrowseWalkback" />
+                        <TextBox IsReadOnly="True" Text="{Binding WalkbackFile, Mode=OneWay}" />
+                    </DockPanel>
+                    <RadioButton Margin="0,3" Content="Quay về khu vực trung tâm" IsChecked="{Binding ReturnToCenter}" />
+                    <RadioButton Margin="0,3" Content="Đi tuần quanh khu vực" IsChecked="{Binding WalkAround}" />
+                    <CheckBox Margin="0,10,0,3" Content="Cast buffs" IsChecked="{Binding CastBuffs}" />
+                    <CheckBox Margin="0,3" Content="Dùng mount" IsChecked="{Binding UseMount}" />
+                    <CheckBox Margin="0,3" Content="Dùng speed drug" IsChecked="{Binding UseSpeedDrug}" />
+                    <CheckBox Margin="0,3" Content="Dùng return scroll" IsChecked="{Binding UseReverseScroll}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SectionBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Hành vi tấn công" />
+                    <CheckBox Margin="0,3" Content="Tấn công quái yếu trước" IsChecked="{Binding AttackWeakerFirst}" />
+                    <CheckBox Margin="0,3" Content="Không follow quái" IsChecked="{Binding DontFollowMobs}" />
+                    <CheckBox Margin="0,3" Content="Bỏ qua Dimension Pillar" IsChecked="{Binding IgnoreDimensionPillar}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SectionBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Berserk" />
+                    <CheckBox Margin="0,3" Content="Dùng khi đủ Berserk" IsChecked="{Binding BerserkWhenFull}" />
+                    <CheckBox Margin="0,3" Content="Theo độ hiếm quái" IsChecked="{Binding BerserkOnMonsterRarity}" />
+                    <CheckBox Margin="0,3" Content="Theo số lượng quái" IsChecked="{Binding BerserkOnMonsterAmount}" />
+                    <DockPanel Margin="0,8,0,3">
+                        <TextBox Width="70" Text="{Binding MinBerserkMonsterAmount, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="quái tối thiểu" />
+                    </DockPanel>
+                    <CheckBox Margin="0,8,0,3" Content="Berserk avoidance" IsChecked="{Binding BerserkAvoidance}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+    </ScrollViewer>
+</UserControl>

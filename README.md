@@ -32,6 +32,10 @@ Alternatively, you can also install `.NET desktop development` and `Desktop deve
 
 You can take builds with <kbd>Ctrl+Shift+B</kbd> from Visual Studio or VSCode and its forks. You can also use the included [build script](scripts/build.ps1).
 
+Start `OasisBot.exe --new-ui` to try the preview of the new interface. The classic interface is still the default.
+The preview has the new shell, menus, connection selection and character sidebar. Log and Protection are native
+WPF pages; other botbase and plugin pages still use their existing WinForms controls and are replaced incrementally.
+
 ## Supported clients
 
 | Region          | Version                       |

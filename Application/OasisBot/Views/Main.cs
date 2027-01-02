@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
-using System.Net;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -380,8 +379,7 @@ public partial class Main : UIWindow
 
     private void btnSave_Click(object sender, EventArgs e)
     {
-        GlobalConfig.Save();
-        PlayerConfig.Save();
+        BotActions.Save();
     }
 
     /// <summary>
@@ -501,37 +499,7 @@ public partial class Main : UIWindow
     /// </summary>
     private void btnStartStop_Click(object sender, EventArgs e)
     {
-        if (Kernel.Proxy == null)
-            return;
-
-        if (!Kernel.Proxy.IsConnectedToAgentserver)
-            return;
-
-        if (Kernel.Bot == null)
-        {
-            Log.NotifyLang("NotifyPleaseSelectProperBotBase");
-            return;
-        }
-
-        if (Game.Player == null)
-        {
-            Log.WarnLang("NotifyPlayerWasNull");
-            return;
-        }
-
-        if (!Kernel.Bot.Running)
-        {
-            Kernel.Bot.Start();
-
-            Log.StatusLang("Running");
-        }
-        else
-        {
-            Log.NotifyLang("StopingBot", Kernel.Bot.BotbaseView?.DisplayName);
-
-            Kernel.Bot.Stop();
-            Log.StatusLang("Ready");
-        }
+        BotActions.ToggleBot();
     }
 
     /// <summary>
@@ -570,56 +538,7 @@ public partial class Main : UIWindow
     /// </summary>
     private void btnStartSetArea_Click(object sender, EventArgs e)
     {
-        if (Kernel.Proxy == null)
-            return;
-
-        if (!Kernel.Proxy.IsConnectedToAgentserver)
-            return;
-
-        if (Kernel.Bot == null)
-        {
-            Log.NotifyLang("NotifyPleaseSelectProperBotBase");
-            return;
-        }
-
-        if (Game.Player == null)
-        {
-            Log.WarnLang("NotifyPlayerWasNull");
-            return;
-        }
-
-        if (!Kernel.Bot.Running)
-        {
-            var pos = Game.Player.Position;
-
-            var currentArea = PlayerConfig.Profile.Training.Areas.Find(a => a.IsActive);
-
-            if (currentArea == null)
-            {
-                currentArea = new TrainingAreaConfig { IsActive = true };
-                PlayerConfig.Profile.Training.Areas.Add(currentArea);
-            }
-
-            currentArea.Region = pos.Region.Id;
-            currentArea.X = pos.XOffset;
-            currentArea.Y = pos.YOffset;
-            currentArea.Z = pos.ZOffset;
-
-            PlayerConfig.Save();
-
-            EventManager.FireEvent("OnSetTrainingArea");
-
-            Kernel.Bot.Start();
-
-            Log.StatusLang("Running");
-        }
-        else
-        {
-            Log.NotifyLang("StopingBot", Kernel.Bot.BotbaseView?.DisplayName);
-
-            Kernel.Bot.Stop();
-            Log.StatusLang("Ready");
-        }
+        BotActions.ToggleBotAtCurrentPosition();
     }
 
     /// <summary>
@@ -629,26 +548,8 @@ public partial class Main : UIWindow
     /// <param name="e">The <see cref="FormClosingEventArgs" /> instance containing the event data.</param>
     private void Main_FormClosing(object sender, FormClosingEventArgs e)
     {
-        if (Kernel.Proxy == null || !Kernel.Proxy.ClientConnected || !GeneralConfig.Profile.ShowExitDialog)
-        {
-            GlobalConfig.Save();
-            PlayerConfig.Save();
-
-            Environment.Exit(0);
-        }
-
-        var exitDialog = new ExitDialog();
-        if (exitDialog.ShowDialog(this) != DialogResult.Yes)
-        {
-            e.Cancel = true;
-            return;
-        }
-
-        GlobalConfig.Save();
-        PlayerConfig.Save();
-        ClientManager.Kill();
-
-        Environment.Exit(0);
+        BotActions.Exit(this);
+        e.Cancel = true;
     }
 
     /// <summary>
@@ -675,23 +576,7 @@ public partial class Main : UIWindow
     /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
     private void menuItemExit_Click(object sender, EventArgs e)
     {
-        if (Kernel.Proxy == null || !Kernel.Proxy.ClientConnected || !GeneralConfig.Profile.ShowExitDialog)
-        {
-            GlobalConfig.Save();
-            PlayerConfig.Save();
-
-            Environment.Exit(0);
-        }
-
-        var exitDialog = new ExitDialog();
-        if (exitDialog.ShowDialog(this) != DialogResult.Yes)
-            return;
-
-        GlobalConfig.Save();
-        PlayerConfig.Save();
-        ClientManager.Kill();
-
-        Environment.Exit(0);
+        BotActions.Exit(this);
     }
 
     /// <summary>
@@ -856,27 +741,7 @@ public partial class Main : UIWindow
     /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
     private void buttonConfig_Click(object sender, EventArgs e)
     {
-        const string title = "IP Bind";
-
-        var currentBind = GlobalConfig.Profile.Bot.BindIp;
-
-        const string message =
-            "Use your custom interface ip for connect to game.\nEnter your interface Ip:\t(default: 0.0.0.0)";
-
-        var dialog = new InputDialog(title, title, message, defaultValue: currentBind);
-        if (dialog.ShowDialog() != DialogResult.OK)
-            return;
-
-        if (!IPAddress.TryParse(dialog.Value.ToString(), out var ipAddress))
-        {
-            const string errorMessage = "The IP address is incorrect or cannot be verified.You can try like '0.0.0.0'.";
-            MessageBox.Show(errorMessage);
-
-            return;
-        }
-
-        GlobalConfig.Profile.Bot.BindIp = ipAddress.ToString();
-        GlobalConfig.Save();
+        BotActions.ConfigureIpBinding(this);
     }
 
     private void pyPluginsToolStripMenuItem_Click(object sender, EventArgs e)

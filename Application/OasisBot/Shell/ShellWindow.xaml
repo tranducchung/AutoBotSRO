@@ -1,0 +1,189 @@
+<ui:FluentWindow
+    x:Class="RSBot.Shell.ShellWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="OasisBot"
+    Width="1220"
+    Height="800"
+    MinWidth="900"
+    MinHeight="560"
+    WindowStartupLocation="CenterScreen"
+    WindowBackdropType="None"
+    ExtendsContentIntoTitleBar="True"
+    Background="{DynamicResource ApplicationBackgroundBrush}"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+
+        <Menu Grid.Row="1" Margin="8,0">
+            <MenuItem Header="Tệp">
+                <MenuItem Header="Chọn profile..." Click="OnSelectProfile" />
+                <Separator />
+                <MenuItem Header="Lưu" Click="OnSave" />
+                <MenuItem Header="Thoát" Click="OnExit" />
+            </MenuItem>
+            <MenuItem Header="Hiển thị">
+                <MenuItem x:Name="SidebarMenu" Header="Thanh bên" IsCheckable="True" Click="OnToggleSidebar" />
+                <MenuItem Header="Giao diện">
+                    <MenuItem Header="Theo Windows" Click="OnAutoTheme" />
+                    <MenuItem Header="Sáng" Click="OnLightTheme" />
+                    <MenuItem Header="Tối" Click="OnDarkTheme" />
+                    <MenuItem Header="Chọn màu..." Click="OnCustomTheme" />
+                </MenuItem>
+                <MenuItem x:Name="LanguageMenu" Header="Ngôn ngữ" />
+                <MenuItem
+                    x:Name="PythonPluginsMenu"
+                    Header="Python plugins"
+                    IsCheckable="True"
+                    Click="OnTogglePythonPlugins"
+                />
+            </MenuItem>
+            <MenuItem Header="Kết nối">
+                <MenuItem Header="Proxy..." Click="OnConfigureProxy" />
+                <MenuItem Header="IP Bind..." Click="OnConfigureIpBinding" />
+            </MenuItem>
+            <MenuItem Header="Công cụ">
+                <MenuItem Header="Script Recorder" Click="OnShowScriptRecorder" />
+            </MenuItem>
+            <MenuItem Header="Trợ giúp">
+                <MenuItem Header="Giới thiệu" Click="OnShowAbout" />
+            </MenuItem>
+        </Menu>
+
+        <DockPanel Grid.Row="2" Margin="16,4,16,10" LastChildFill="False">
+            <TextBlock x:Name="ProfileText" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <TextBlock Margin="24,0,8,0" VerticalAlignment="Center" Text="Botbase" />
+            <ComboBox x:Name="BotbaseBox" Width="160" DisplayMemberPath="DisplayName" SelectionChanged="OnBotbaseSelected" />
+            <TextBlock Margin="16,0,8,0" VerticalAlignment="Center" Text="Khu vực" />
+            <ComboBox x:Name="DivisionBox" Width="120" SelectionChanged="OnDivisionSelected" />
+            <TextBlock Margin="12,0,8,0" VerticalAlignment="Center" Text="Máy chủ" />
+            <ComboBox x:Name="ServerBox" Width="130" SelectionChanged="OnServerSelected" />
+
+            <ui:Button x:Name="StartButton" DockPanel.Dock="Right" MinWidth="130" Appearance="Primary" Content="Bắt đầu" Click="OnStartStop" />
+            <ui:Button x:Name="StartHereButton" DockPanel.Dock="Right" Margin="0,0,8,0" Content="Bắt đầu tại đây" Click="OnStartHere" />
+            <StackPanel DockPanel.Dock="Right" Margin="0,0,20,0" VerticalAlignment="Center" Orientation="Horizontal">
+                <Ellipse x:Name="ConnectionDot" Width="9" Height="9" Margin="0,0,6,0" Fill="Gray" />
+                <TextBlock x:Name="ConnectionText" Text="Chưa vào game" />
+            </StackPanel>
+        </DockPanel>
+
+        <Grid x:Name="ContentGrid" Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210" />
+                <ColumnDefinition Width="*" MinWidth="0" />
+                <ColumnDefinition x:Name="SidebarColumn" Width="300" />
+            </Grid.ColumnDefinitions>
+
+            <ListBox
+                x:Name="Navigation"
+                Margin="8,0"
+                Background="Transparent"
+                BorderThickness="0"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                SelectionChanged="OnPageSelected"
+            >
+                <ListBox.ItemContainerStyle>
+                    <Style BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
+                        <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+                        <Setter Property="MinHeight" Value="0" />
+                        <Setter Property="Margin" Value="0,1" />
+                        <Setter Property="Padding" Value="10,5" />
+                        <Style.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Margin="12,8,0,2"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                    Text="{Binding Name}"
+                                />
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListBox.GroupStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Margin="0,0,10,0" FontSize="18" Symbol="{Binding WpfIcon}" />
+                            <TextBlock VerticalAlignment="Center" Text="{Binding Title}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- A WinForms host is always drawn above WPF content, so nothing may overlap this cell. -->
+            <ContentControl x:Name="ModernPageHost" Grid.Column="1" MinWidth="0" Visibility="Collapsed" />
+            <WindowsFormsHost x:Name="PageHost" Grid.Column="1" MinWidth="0" />
+
+            <Grid x:Name="Sidebar" Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border
+                    Margin="8,0,8,8"
+                    Padding="12"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}"
+                    CornerRadius="8"
+                >
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock x:Name="PlayerNameText" FontSize="15" FontWeight="SemiBold" Text="Chưa vào game" />
+                            <TextBlock
+                                x:Name="LevelText"
+                                HorizontalAlignment="Right"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Text="Lv. 0"
+                            />
+                        </Grid>
+                        <TextBlock Margin="0,12,0,3" Text="HP" />
+                        <ProgressBar x:Name="HpBar" Height="8" Maximum="1" />
+                        <TextBlock x:Name="HpText" Margin="0,2,0,0" FontSize="11" Text="0 / 0" />
+                        <TextBlock Margin="0,8,0,3" Text="MP" />
+                        <ProgressBar x:Name="MpBar" Height="8" Maximum="1" />
+                        <TextBlock x:Name="MpText" Margin="0,2,0,0" FontSize="11" Text="0 / 0" />
+                        <TextBlock Margin="0,8,0,3" Text="EXP" />
+                        <ProgressBar x:Name="ExpBar" Height="8" Maximum="1" />
+                        <TextBlock x:Name="ExpText" Margin="0,2,0,0" FontSize="11" Text="0%" />
+                        <UniformGrid Margin="0,12,0,0" Columns="2">
+                            <TextBlock Text="STR" />
+                            <TextBlock x:Name="StrengthText" Text="0" TextAlignment="Right" />
+                            <TextBlock Text="INT" />
+                            <TextBlock x:Name="IntelligenceText" Text="0" TextAlignment="Right" />
+                            <TextBlock Text="Gold" />
+                            <TextBlock x:Name="GoldText" Text="0" TextAlignment="Right" />
+                            <TextBlock Text="SP" />
+                            <TextBlock x:Name="SkillPointsText" Text="0" TextAlignment="Right" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+                <!-- Existing target, COS and quest widgets remain available through this host. -->
+                <WindowsFormsHost x:Name="SidebarHost" Grid.Row="1" MinWidth="0" />
+            </Grid>
+        </Grid>
+
+        <DockPanel Grid.Row="4" Margin="16,8">
+            <ui:Button DockPanel.Dock="Right" MinWidth="100" Content="Lưu" Click="OnSave" />
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+    </Grid>
+</ui:FluentWindow>

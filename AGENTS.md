@@ -38,6 +38,7 @@ Project has a modular structure.
 | `Scripts`        | `.\Dependencies\Scripts`         | Contains the scripts used for townloops                              |
 | `Docs`           | `.\docs`                         | Documentation for the bot that is hosted via `github.io`             |
 | `Core`           | `.\Library\RSBot.Core`           | Core functionalities of the bot                                      |
+| `UI`             | `.\Library\RSBot.UI`             | Framework-neutral page contracts for the new UI                      |
 | `FileSystem`     | `.\Library\RSBot.FileSystem`     | Manages file system operations                                       |
 | `Loader.Library` | `.\Library\RSBot.Loader.Library` | A C++ library for loading the bot (x86)                              |
 | `NavMeshApi`     | `.\Library\RSBot.NavMeshApi`     | Provides navigation mesh functionalities                             |

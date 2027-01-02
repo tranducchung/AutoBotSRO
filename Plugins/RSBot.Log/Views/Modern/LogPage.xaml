@@ -1,0 +1,61 @@
+<UserControl
+    x:Class="RSBot.Log.Views.Modern.LogPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:RSBot.Log.Views.Modern"
+>
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+    </UserControl.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <WrapPanel Margin="0,0,0,12">
+            <CheckBox Margin="0,0,18,0" Content="Bật log" IsChecked="{Binding Enabled}" />
+            <CheckBox Margin="0,0,14,0" Content="Normal" IsChecked="{Binding ShowNotify}" />
+            <CheckBox
+                Margin="0,0,14,0"
+                Content="Debug"
+                IsChecked="{Binding ShowDebug}"
+                Visibility="{Binding IsDebug, Converter={StaticResource BooleanToVisibility}}"
+            />
+            <CheckBox Margin="0,0,14,0" Content="Warning" IsChecked="{Binding ShowWarning}" />
+            <CheckBox Margin="0,0,14,0" Content="Error" IsChecked="{Binding ShowError}" />
+            <Button MinWidth="96" Content="Xoá" Command="{Binding ClearCommand}" />
+        </WrapPanel>
+
+        <Border
+            Grid.Row="1"
+            Padding="0"
+            Background="{DynamicResource ControlFillColorDefaultBrush}"
+            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+        >
+            <ListBox
+                x:Name="LogList"
+                AlternationCount="2"
+                ItemsSource="{Binding Entries}"
+                ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                VirtualizingPanel.IsVirtualizing="True"
+                VirtualizingPanel.VirtualizationMode="Recycling"
+            >
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock
+                            Margin="8,2"
+                            FontFamily="Cascadia Mono, Consolas"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="{Binding Display}"
+                            TextWrapping="NoWrap"
+                        />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </Grid>
+</UserControl>

@@ -54,6 +54,9 @@ internal static class Program
         [Option("headless", Required = false, HelpText = "Start the bot without graphical user interface")]
         public bool Headless { get; set; }
 
+        [Option("new-ui", Required = false, HelpText = "Start with the new user interface (preview)")]
+        public bool NewUi { get; set; }
+
         [Option('h', "help", Required = false, HelpText = "Show help message.")]
         public bool Help { get; set; }
     }
@@ -86,6 +89,7 @@ internal static class Program
         var parserResult = parser.ParseArguments<CommandLineOptions>(args);
 
         bool isHeadless = false;
+        bool isNewUi = false;
 
         parserResult
             .WithParsed(options =>
@@ -98,6 +102,7 @@ internal static class Program
 
                 RunOptions(options);
                 isHeadless = options.Headless;
+                isNewUi = options.NewUi;
             })
             .WithNotParsed(errs =>
             {
@@ -126,6 +131,12 @@ internal static class Program
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 
             EventManager.SubscribeEvent("OnInitialized", ControlPipe.Start);
+
+            if (isNewUi)
+            {
+                Shell.ShellWindow.Run();
+                return;
+            }
 
             Main mainForm = new Main();
             SplashScreen splashScreen = new SplashScreen(mainForm);

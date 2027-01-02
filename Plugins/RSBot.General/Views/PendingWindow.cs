@@ -47,9 +47,11 @@ public partial class PendingWindow : UIWindowBase
 
     public void ShowAtTop(IWin32Window owner)
     {
-        var form = (owner as UserControl).ParentForm;
+        // The owner has no parent form when it is hosted by the new user interface.
+        var control = owner as Control;
+        var bounds = control.FindForm()?.Bounds ?? control.RectangleToScreen(control.ClientRectangle);
 
-        var point = new Point(form.Left + form.Width / 2 - Width / 2, form.Top); //  + form.Height / 2 - Height / 2
+        var point = new Point(bounds.Left + bounds.Width / 2 - Width / 2, bounds.Top);
 
         Location = point;
         Show(owner);

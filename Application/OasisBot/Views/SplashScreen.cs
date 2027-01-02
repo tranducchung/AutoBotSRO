@@ -19,7 +19,7 @@ public partial class SplashScreen : UIWindow
     /// <summary>
     ///     Initializes a new instance of the <see cref="SplashScreen" /> class.
     /// </summary>
-    public SplashScreen(Main mainForm)
+    public SplashScreen(Main mainForm = null)
     {
         InitializeComponent();
 
@@ -48,7 +48,8 @@ public partial class SplashScreen : UIWindow
 
         Kernel.Language = GeneralConfig.Profile.Language;
 
-        LanguageManager.Translate(_mainForm, Kernel.Language);
+        if (_mainForm != null)
+            LanguageManager.Translate(_mainForm, Kernel.Language);
 
         // Auto update is intentionally not run: upstream releases would overwrite this customized build.
 
@@ -131,7 +132,7 @@ public partial class SplashScreen : UIWindow
             ColorScheme.BackColor = Color.FromArgb(GlobalConfig.Profile.ThemeColor);
         }
 
-        _mainForm.RefreshTheme();
+        _mainForm?.RefreshTheme();
 
         Close();
     }

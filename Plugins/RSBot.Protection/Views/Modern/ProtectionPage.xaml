@@ -1,0 +1,191 @@
+<UserControl
+    x:Class="RSBot.Protection.Views.Modern.ProtectionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+    <UserControl.Resources>
+        <Style x:Key="SectionBorder" TargetType="Border">
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="SettingRow" TargetType="Grid">
+            <Setter Property="Margin" Value="0,5" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <UniformGrid Margin="16,8,16,16" Columns="2" VerticalAlignment="Top">
+            <Border Style="{StaticResource SectionBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="HP / MP" />
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <CheckBox Content="Dùng bình HP" IsChecked="{Binding UseHpPotions}" />
+                        <Slider Grid.Column="1" Maximum="100" Minimum="1" Value="{Binding MinHpPotionPercent}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding MinHpPotionPercent, StringFormat={}{0}%}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <CheckBox Content="Dùng bình MP" IsChecked="{Binding UseMpPotions}" />
+                        <Slider Grid.Column="1" Maximum="100" Minimum="1" Value="{Binding MinMpPotionPercent}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding MinMpPotionPercent, StringFormat={}{0}%}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <CheckBox Content="Vigor HP" IsChecked="{Binding UseVigorHp}" />
+                        <Slider Grid.Column="1" Maximum="100" Minimum="1" Value="{Binding MinPlayerHpVigorPercent}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding MinPlayerHpVigorPercent, StringFormat={}{0}%}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <CheckBox Content="Vigor MP" IsChecked="{Binding UseVigorMp}" />
+                        <Slider Grid.Column="1" Maximum="100" Minimum="1" Value="{Binding MinPlayerMpVigorPercent}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding MinPlayerMpVigorPercent, StringFormat={}{0}%}" />
+                    </Grid>
+                    <Separator Margin="0,8" />
+                    <CheckBox Content="Dùng skill hồi HP" IsChecked="{Binding UseSkillHp}" />
+                    <Grid Margin="0,4,0,5">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <ComboBox ItemsSource="{Binding Skills}" SelectedItem="{Binding HpSkill}" />
+                        <Slider Grid.Column="1" Margin="10,0" Maximum="100" Minimum="1" Value="{Binding MinSkillHpPercent}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding MinSkillHpPercent, StringFormat={}{0}%}" />
+                    </Grid>
+                    <CheckBox Content="Dùng skill hồi MP" IsChecked="{Binding UseSkillMp}" />
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <ComboBox ItemsSource="{Binding Skills}" SelectedItem="{Binding MpSkill}" />
+                        <Slider Grid.Column="1" Margin="10,0" Maximum="100" Minimum="1" Value="{Binding MinSkillMpPercent}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding MinSkillMpPercent, StringFormat={}{0}%}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SectionBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Trạng thái xấu" />
+                    <CheckBox Margin="0,3" Content="Dùng Universal Pill" IsChecked="{Binding UseUniversalPills}" />
+                    <CheckBox Margin="0,3" Content="Dùng skill xoá trạng thái xấu" IsChecked="{Binding UseBadStatusSkill}" />
+                    <ComboBox Margin="0,5" ItemsSource="{Binding Skills}" SelectedItem="{Binding BadStatusSkill}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SectionBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Pet" />
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <CheckBox Content="Dùng bình HP pet" IsChecked="{Binding UsePetHp}" />
+                        <Slider Grid.Column="1" Maximum="100" Minimum="1" Value="{Binding MinPetHpPercent}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding MinPetHpPercent, StringFormat={}{0}%}" />
+                    </Grid>
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <CheckBox Content="Dùng HGP" IsChecked="{Binding UsePetHgp}" />
+                        <Slider Grid.Column="1" Maximum="100" Minimum="1" Value="{Binding MinPetHgpPercent}" />
+                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding MinPetHgpPercent, StringFormat={}{0}%}" />
+                    </Grid>
+                    <CheckBox Margin="0,4" Content="Tự triệu hồi attack pet" IsChecked="{Binding AutoSummonAttackPet}" />
+                    <CheckBox Margin="0,4" Content="Tự hồi sinh attack pet" IsChecked="{Binding AutoReviveAttackPet}" />
+                    <CheckBox Margin="0,4" Content="Dùng thuốc trạng thái pet" IsChecked="{Binding UseAbnormalStatePotion}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SectionBorder}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Quay về thành" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="128" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="28" />
+                        </Grid.RowDefinitions>
+
+                        <CheckBox Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Content="Khi chết" IsChecked="{Binding CheckDead}" />
+                        <Grid Grid.Row="0" Grid.Column="1" Width="120" Margin="0,0,8,0" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="64" />
+                                <ColumnDefinition Width="56" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Width="64" MinWidth="64" Height="24" Margin="0" Padding="4,1,4,1" HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Right" VerticalContentAlignment="Center" FontSize="12" Text="{Binding DeadTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Grid.Column="1" Margin="4,0,0,0" Width="20" VerticalAlignment="Center" Text="(s)" TextAlignment="Left" />
+                        </Grid>
+
+                        <CheckBox Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Content="Độ bền thấp" IsChecked="{Binding CheckDurability}" />
+                        <CheckBox Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Content="Đầy inventory" IsChecked="{Binding CheckInventoryFull}" />
+                        <CheckBox Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Content="Hết mũi tên" IsChecked="{Binding CheckNoArrows}" />
+
+                        <CheckBox Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Content="Ít bình HP còn" IsChecked="{Binding CheckNoHpPotions}" />
+                        <Grid Grid.Row="4" Grid.Column="1" Width="120" Margin="0,0,8,0" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="64" />
+                                <ColumnDefinition Width="56" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Width="64" MinWidth="64" Height="24" Padding="4,1,4,1" HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Right" VerticalContentAlignment="Center" FontSize="12" Text="{Binding MinHpPotionsLeft, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Grid.Column="1" Margin="4,0,0,0" VerticalAlignment="Center" Text="(item)" TextAlignment="Left" />
+                        </Grid>
+
+                        <CheckBox Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Content="Ít bình MP còn" IsChecked="{Binding CheckNoMpPotions}" />
+                        <Grid Grid.Row="5" Grid.Column="1" Width="120" Margin="0,0,8,0" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="64" />
+                                <ColumnDefinition Width="56" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Width="64" MinWidth="64" Height="24" Padding="4,1,4,1" HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Right" VerticalContentAlignment="Center" FontSize="12" Text="{Binding MinMpPotionsLeft, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Grid.Column="1" Margin="4,0,0,0" VerticalAlignment="Center" Text="(item)" TextAlignment="Left" />
+                        </Grid>
+
+                        <CheckBox Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Content="Lên cấp" IsChecked="{Binding CheckLevelUp}" />
+                        <CheckBox Grid.Row="7" Grid.Column="0" VerticalAlignment="Center" Content="Pet inventory đầy" IsChecked="{Binding ReturnOnFullPetInventory}" />
+                        <CheckBox Grid.Row="8" Grid.Column="0" VerticalAlignment="Center" Content="Dừng bot sau khi về thành" IsChecked="{Binding StopBotOnReturnToTown}" />
+
+                        <CheckBox Grid.Row="9" Grid.Column="0" VerticalAlignment="Center" Content="Shard fatigue" IsChecked="{Binding CheckShardFatigue}" />
+                        <Grid Grid.Row="9" Grid.Column="1" Width="120" Margin="0,0,8,0" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="64" />
+                                <ColumnDefinition Width="56" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Width="64" MinWidth="64" Height="24" Padding="4,1,4,1" HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Right" VerticalContentAlignment="Center" FontSize="12" Text="{Binding ShardFatigueMinToDc, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Grid.Column="1" Margin="4,0,0,0" VerticalAlignment="Center" Text="(item)" TextAlignment="Left" />
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SectionBorder}" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Cộng điểm" />
+                    <CheckBox Margin="0,3" Content="Chỉ cộng khi bot dừng" IsChecked="{Binding IncreaseWhenBotStopped}" />
+                    <DockPanel Margin="0,5">
+                        <CheckBox Width="145" Content="Tự cộng STR" IsChecked="{Binding AutoIncreaseStr}" />
+                        <Slider IsSnapToTickEnabled="True" Maximum="{Binding MaxPointsToStr}" Minimum="0" TickFrequency="1" Value="{Binding PointsToStr}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,5">
+                        <CheckBox Width="145" Content="Tự cộng INT" IsChecked="{Binding AutoIncreaseInt}" />
+                        <Slider IsSnapToTickEnabled="True" Maximum="{Binding MaxPointsToInt}" Minimum="0" TickFrequency="1" Value="{Binding PointsToInt}" />
+                    </DockPanel>
+                    <Button Margin="0,8,0,0" Content="{Binding RunStatIncreaseText}" Command="{Binding ToggleStatIncreaseCommand}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+    </ScrollViewer>
+</UserControl>

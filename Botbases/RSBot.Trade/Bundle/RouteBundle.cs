@@ -331,7 +331,8 @@ internal class RouteBundle
         foreach (var fileName in TradeConfig.RouteScripts[selectedRouteList].Select(Path.GetFileNameWithoutExtension))
             inputDialog.Selector.Items.Add(fileName);
 
-        if (inputDialog.ShowDialog(Application.OpenForms[0]) != DialogResult.OK)
+        var owner = Application.OpenForms.Count > 0 ? Application.OpenForms[0] : null;
+        if (inputDialog.ShowDialog(owner) != DialogResult.OK)
         {
             Log.Error("[Trade] No route found!");
 
